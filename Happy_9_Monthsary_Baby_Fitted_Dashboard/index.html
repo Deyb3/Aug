@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Happy 9 Monthsary Baby - a private romantic memory website">
+  <title>Happy 9 Monthsary Baby ♡</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+    :root{
+      --mint:#dcebdc;
+      --mint-2:#bcd5bd;
+      --mint-3:#91b893;
+      --cream:#f8faf6;
+      --white:#ffffff;
+      --black:#111312;
+      --gray:#6c746d;
+      --danger:#9c3f3f;
+      --shadow:0 18px 50px rgba(17,19,18,.12);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"DM Sans",system-ui,sans-serif;
+      color:var(--black);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(188,213,189,.45), transparent 24%),
+        radial-gradient(circle at 90% 85%, rgba(145,184,147,.22), transparent 28%),
+        var(--cream);
+    }
+    button,input{font:inherit}
+    button{cursor:pointer}
+    img{max-width:100%;display:block}
+
+    .app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .screen{width:min(1050px,100%);min-height:calc(100vh - 48px);display:none}
+    .screen.active{display:flex}
+
+    .lock-screen{align-items:center;justify-content:center}
+    .locker{
+      width:min(470px,100%);
+      background:rgba(255,255,255,.88);
+      border:1px solid rgba(145,184,147,.45);
+      border-radius:36px;
+      box-shadow:var(--shadow);
+      padding:38px 30px 32px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    .locker:before,.locker:after{
+      content:"♡";
+      position:absolute;
+      font-size:42px;
+      color:var(--mint-3);
+      opacity:.6;
+    }
+    .locker:before{left:24px;top:24px}
+    .locker:after{right:24px;bottom:24px}
+    .lock-icon{font-size:56px;margin-bottom:8px}
+    .script{font-family:"Caveat",cursive}
+    .locker h1{font:600 48px/1 "Caveat",cursive;margin:0 0 8px}
+    .locker p{color:var(--gray);margin:0 0 24px}
+    .code-dots{display:flex;gap:10px;justify-content:center;margin:18px 0 20px}
+    .dot{
+      width:45px;height:50px;border:2px solid var(--mint-2);border-radius:12px;
+      display:grid;place-items:center;font-size:24px;background:#fff;
+    }
+    .dot.filled{background:var(--mint);border-color:var(--mint-3)}
+    .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+    .key{
+      border:0;background:var(--mint);color:var(--black);height:58px;border-radius:18px;
+      font-size:20px;font-weight:600;transition:.18s;
+    }
+    .key:hover{transform:translateY(-2px);background:var(--mint-2)}
+    .key.alt{background:#f0f3ef}
+    .key.enter{background:var(--black);color:#fff}
+    .error{min-height:22px;color:var(--danger);font-size:14px;margin-top:15px}
+    .hint{font-size:12px;color:#8a918b;margin-top:5px}
+
+    .dashboard,.page{width:100%;background:rgba(255,255,255,.76);border:1px solid rgba(145,184,147,.4);border-radius:34px;box-shadow:var(--shadow);overflow:hidden}
+    .topbar{height:62px;background:var(--black);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+    .topbar-title{font:500 28px "Caveat",cursive}
+    .heart{font-size:24px;color:#cce2cc}
+    .content{padding:34px}
+    .hero-title{text-align:center;margin:0 0 26px;font:600 clamp(42px,7vw,70px)/.95 "Caveat",cursive}
+    .hero-title span{display:inline-block}
+    .hero-photo{
+      width:min(820px,100%);aspect-ratio:960/732;height:auto;margin:0 auto;border-radius:28px;overflow:hidden;
+      background:linear-gradient(135deg,var(--mint),#eef4ec);
+      border:1px solid rgba(145,184,147,.45);position:relative;
+    }
+    .hero-photo img{width:100%;height:100%;object-fit:contain;display:block}
+    .placeholder{height:100%;display:grid;place-items:center;text-align:center;color:#667166;padding:30px}
+    .placeholder .big{font-size:60px;margin-bottom:8px}
+    .upload-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px auto 0}
+    .upload-label,.small-btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      padding:10px 15px;border-radius:14px;border:1px solid var(--mint-2);
+      background:#fff;color:var(--black);font-weight:600;font-size:13px;
+    }
+    input[type=file]{display:none}
+
+    .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:820px;margin:30px auto 0}
+    .choice{
+      border:1px solid rgba(145,184,147,.55);background:#fff;border-radius:24px;padding:24px 14px;
+      min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      transition:.2s;box-shadow:0 8px 24px rgba(17,19,18,.05)
+    }
+    .choice:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(17,19,18,.1);border-color:var(--mint-3)}
+    .choice-icon{font-size:58px;line-height:1;margin-bottom:14px}
+    .choice-title{font:600 30px "Caveat",cursive}
+    .choice-sub{font-size:12px;color:var(--gray);margin-top:3px}
+
+    .page-wrap{width:100%;display:flex;align-items:stretch}
+    .page{min-height:calc(100vh - 48px)}
+    .back{border:0;background:transparent;color:#fff;font-size:26px;line-height:1;padding:0 8px}
+    .page .content{max-width:920px;margin:auto;width:100%}
+    .letter-card{
+      background:#fff;border:1px solid rgba(145,184,147,.45);border-radius:26px;padding:38px 38px;
+      box-shadow:0 12px 35px rgba(17,19,18,.06);position:relative;overflow:hidden;
+    }
+    .letter-card:after{content:"♡";position:absolute;right:28px;top:15px;font-size:70px;color:var(--mint-2);opacity:.4}
+    .letter-card h2{font:600 45px "Caveat",cursive;margin:0 0 22px}
+    .letter-card p{font-size:16px;line-height:1.9;color:#3d443e}
+    .signature{font:600 34px "Caveat",cursive;text-align:right;margin-top:25px}
+
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .memory{
+      aspect-ratio:1;border:0;border-radius:20px;overflow:hidden;background:var(--mint);
+      position:relative;padding:0;box-shadow:0 8px 20px rgba(17,19,18,.07)
+    }
+    .memory img{width:100%;height:100%;object-fit:cover;transition:.25s}
+    .memory:hover img{transform:scale(1.04)}
+    .memory.empty{display:grid;place-items:center;color:#5f6d61;font-size:14px;padding:15px}
+    .gallery-tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:20px 0 12px}
+    .memory-count{text-align:center;color:var(--gray);font-size:13px;margin-bottom:18px}
+
+    .video-card{
+      background:#fff;border:1px solid rgba(145,184,147,.45);border-radius:28px;padding:24px;
+      text-align:center;box-shadow:0 12px 35px rgba(17,19,18,.06)
+    }
+    .video-card h2{font:600 42px "Caveat",cursive;margin:0 0 2px}
+    .video-card p{color:var(--gray);margin:0 0 20px}
+    .yt-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#111}
+    .yt-frame iframe{width:100%;height:100%;border:0}
+    .play-btn{
+      margin-top:18px;border:0;background:var(--black);color:#fff;border-radius:16px;
+      padding:14px 22px;font-weight:700;display:inline-flex;align-items:center;gap:9px
+    }
+    .play-btn:hover{background:#2c302d}
+    .personal-video{margin-top:28px;border-top:1px solid #e1e7e1;padding-top:22px}
+    .personal-video video{width:100%;border-radius:18px;max-height:460px;background:#111}
+
+    .toast{
+      position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);
+      background:var(--black);color:#fff;padding:12px 18px;border-radius:999px;font-size:13px;
+      transition:.25s;z-index:50;box-shadow:0 10px 25px rgba(0,0,0,.2)
+    }
+    .toast.show{transform:translate(-50%,0)}
+
+    @media(max-width:720px){
+      .app{padding:12px}
+      .screen{min-height:calc(100vh - 24px)}
+      .content{padding:20px}
+      .hero-photo{height:260px}
+      .choices{grid-template-columns:1fr;max-width:420px}
+      .choice{min-height:130px}
+      .gallery{grid-template-columns:repeat(2,1fr)}
+      .letter-card{padding:28px 22px}
+      .locker{padding:30px 20px}
+      .locker h1{font-size:43px}
+      .dot{width:40px;height:46px}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+
+    <!-- PASSWORD SCREEN -->
+    <section id="lockScreen" class="screen lock-screen active">
+      <div class="locker">
+        <div class="lock-icon">🔐</div>
+        <h1>Welcome Baby ♡</h1>
+        <p>Enter our secret 6-digit code</p>
+
+        <div class="code-dots" id="codeDots" aria-label="Password entry"></div>
+
+        <div class="keypad" aria-label="Number keypad">
+          <button class="key" data-key="1">1</button>
+          <button class="key" data-key="2">2</button>
+          <button class="key" data-key="3">3</button>
+          <button class="key" data-key="4">4</button>
+          <button class="key" data-key="5">5</button>
+          <button class="key" data-key="6">6</button>
+          <button class="key" data-key="7">7</button>
+          <button class="key" data-key="8">8</button>
+          <button class="key" data-key="9">9</button>
+          <button class="key alt" data-key="clear">⌫</button>
+          <button class="key" data-key="0">0</button>
+          <button class="key enter" data-key="enter">✓</button>
+        </div>
+        <div class="error" id="passwordMessage"></div>
+        <div class="hint">Our little secret ♡</div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="screen">
+      <div class="dashboard">
+        <header class="topbar">
+          <span class="heart">♡</span>
+          <span class="topbar-title">Our Little World</span>
+          <span class="heart">♡</span>
+        </header>
+        <div class="content">
+          <h1 class="hero-title">Happy 9 Monthsary Baby ♡</h1>
+
+          <div class="hero-photo" id="heroPhoto">
+            <img src="dashboard.jpg" alt="Our favorite monthsary photo">
+          </div>
+
+          <div class="choices">
+            <button class="choice" data-page="letter">
+              <div class="choice-icon">💌</div>
+              <div class="choice-title">Letter</div>
+              <div class="choice-sub">A little message for you</div>
+            </button>
+            <button class="choice" data-page="pictures">
+              <div class="choice-icon">📸</div>
+              <div class="choice-title">Pictures</div>
+              <div class="choice-sub">Our favorite memories</div>
+            </button>
+            <button class="choice" data-page="video">
+              <div class="choice-icon">🎬</div>
+              <div class="choice-title">Video</div>
+              <div class="choice-sub">A song for us</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LETTER -->
+    <section id="letterPage" class="screen">
+      <div class="page-wrap">
+        <div class="page">
+          <header class="topbar">
+            <button class="back" data-page="dashboard" aria-label="Back">←</button>
+            <span class="topbar-title">Letter</span>
+            <span class="heart">♡</span>
+          </header>
+          <div class="content">
+            <article class="letter-card">
+              <h2>Happy 9th Monthsary, Baby! ♡</h2>
+
+              <p> I’m super happy that we’ve made it this far. I feel like last month was probably the biggest struggle we’ve faced so far. Hindi lang for me, but for u too. I know July was really difficult for both of us, but we’re still here, together, getting through everything with the help of each other, and most especially with the help of the God.
+
+I’m so thankful sa Ama sapagkat ipinagkaloob ka n'ya. Wala na rin akong ibang mahihiling kundi sana patibayin pa niya yung relationship nating dalawa and help us reach all the dreams we have together.</p>
+
+<p>Thank u for always reminding me of the things that are good for me and for always supporting me sa mga games ko. I promise you, I’ll keep doing my best to become No. 1
+
+Thank u for always being there for me and loving me through everything. I’ll always be here for u too, no matter what. Let’s continue to understand, support, and choose each other every day. Every month feels special with u by my side. 
+
+And I’ll always be proud of u for everything u can do and everything you achieve. Tandaan mo, lagi mo kang merong akong sa bawat sandali ng buhay mo. I’ll always be here for you. I love u so much baby!❤️</p>
+
+              <div class="signature">Love, Yours ♡</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PICTURES -->
+    <section id="picturesPage" class="screen">
+      <div class="page-wrap">
+        <div class="page">
+          <header class="topbar">
+            <button class="back" data-page="dashboard" aria-label="Back">←</button>
+            <span class="topbar-title">Pictures / Memories</span>
+            <span class="heart">♡</span>
+          </header>
+          <div class="content">
+            <div class="gallery-tools">
+              <span class="upload-label">♡ Our Memories</span>
+            </div>
+            <div class="memory-count" id="memoryCount">6 memories</div>
+            <div class="gallery" id="gallery"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section id="videoPage" class="screen">
+      <div class="page-wrap">
+        <div class="page">
+          <header class="topbar">
+            <button class="back" data-page="dashboard" aria-label="Back">←</button>
+            <span class="topbar-title">Video</span>
+            <span class="heart">♡</span>
+          </header>
+          <div class="content">
+            <div class="video-card">
+              <h2>♡ Now Playing ♡</h2>
+              <p>Panalangin — Apo Hiking Society</p>
+
+              <div class="yt-frame">
+                <iframe
+                  id="youtubePlayer"
+                  src="https://www.youtube.com/embed/2KBffqrAAc4?rel=0"
+                  title="APO Hiking Society - Panalangin (Official Lyric Video)"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowfullscreen>
+                </iframe>
+              </div>
+
+              <button class="play-btn" id="playYoutube">▶ Play on YouTube</button>
+
+              <div class="personal-video">
+                <h3>Or add your own video ♡</h3>
+                <p class="hint">This video stays on this device/browser and is not uploaded anywhere.</p>
+                <label class="upload-label" for="videoUpload">Choose Personal Video</label>
+                <input id="videoUpload" type="file" accept="video/*">
+                <div id="personalVideoContainer" style="margin-top:16px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================
+    // CUSTOMIZE THESE VALUES
+    // =========================
+    const PASSWORD = "111525";
+
+    // =========================
+    // PAGE NAVIGATION
+    // =========================
+    const screens = {
+      lock: document.getElementById("lockScreen"),
+      dashboard: document.getElementById("dashboard"),
+      letter: document.getElementById("letterPage"),
+      pictures: document.getElementById("picturesPage"),
+      video: document.getElementById("videoPage")
+    };
+
+    function showPage(page) {
+      Object.values(screens).forEach(s => s.classList.remove("active"));
+      screens[page]?.classList.add("active");
+      window.scrollTo({top:0, behavior:"smooth"});
+    }
+
+    document.querySelectorAll("[data-page]").forEach(button => {
+      button.addEventListener("click", () => showPage(button.dataset.page));
+    });
+
+    // =========================
+    // PASSWORD LOCKER
+    // =========================
+    let entered = "";
+    const dots = document.getElementById("codeDots");
+    const message = document.getElementById("passwordMessage");
+
+    function renderDots() {
+      dots.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (entered[i] ? " filled" : "");
+        d.textContent = entered[i] ? "•" : "";
+        dots.appendChild(d);
+      }
+    }
+
+    function checkPassword() {
+      if (entered === PASSWORD) {
+        message.textContent = "";
+        showPage("dashboard");
+        showToast("Welcome, Baby ♡");
+      } else {
+        message.textContent = "Wrong password. Try again, Baby ♡";
+        entered = "";
+        renderDots();
+      }
+    }
+
+    document.querySelectorAll(".key").forEach(key => {
+      key.addEventListener("click", () => {
+        const value = key.dataset.key;
+
+        if (/^\d$/.test(value)) {
+          if (entered.length < 6) entered += value;
+          message.textContent = "";
+        } else if (value === "clear") {
+          entered = entered.slice(0, -1);
+          message.textContent = "";
+        } else if (value === "enter") {
+          checkPassword();
+        }
+
+        renderDots();
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (!screens.lock.classList.contains("active")) return;
+      if (/^\d$/.test(e.key) && entered.length < 6) {
+        entered += e.key;
+        message.textContent = "";
+        renderDots();
+      }
+      if (e.key === "Backspace") {
+        entered = entered.slice(0, -1);
+        renderDots();
+      }
+      if (e.key === "Enter") checkPassword();
+    });
+
+    renderDots();
+
+    // =========================
+    // DASHBOARD PHOTO
+    // =========================
+    const heroPhoto = document.getElementById("heroPhoto");
+
+    // =========================
+    // MEMORIES GALLERY
+    // =========================
+    const gallery = document.getElementById("gallery");
+    const memoryCount = document.getElementById("memoryCount");
+
+    // Your six uploaded memories are already included in the website.
+    let memoryUrls = [
+      "p1.jpg",
+      "p2.jpg",
+      "p3.jpg",
+      "p4.jpg",
+      "p5.jpg",
+      "p6.jpg"
+    ];
+
+    function updateGallery() {
+      gallery.innerHTML = "";
+
+      memoryUrls.forEach((url, index) => {
+        const button = document.createElement("button");
+        button.className = "memory";
+        button.title = "Click to view";
+        button.innerHTML = `<img src="${url}" alt="Memory ${index + 1}">`;
+        button.addEventListener("click", () => openImage(url));
+        gallery.appendChild(button);
+      });
+
+      if (!memoryUrls.length) {
+        for (let i = 0; i < 6; i++) {
+          const empty = document.createElement("div");
+          empty.className = "memory empty";
+          empty.textContent = "Add a memory ♡";
+          gallery.appendChild(empty);
+        }
+      }
+
+      memoryCount.textContent =
+        `${memoryUrls.length} ${memoryUrls.length === 1 ? "memory" : "memories"} added`;
+    }
+
+    function openImage(url) {
+      const overlay = document.createElement("div");
+      overlay.style.cssText = `
+        position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:100;
+        display:grid;place-items:center;padding:24px;cursor:zoom-out
+      `;
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = "Memory";
+      img.style.cssText = "max-width:95vw;max-height:90vh;object-fit:contain;border-radius:18px";
+      overlay.appendChild(img);
+      overlay.addEventListener("click", () => overlay.remove());
+      document.body.appendChild(overlay);
+    }
+
+    updateGallery();
+
+    // =========================
+    // YOUTUBE BUTTON
+    // =========================
+    const youtubeUrl = "https://www.youtube.com/watch?v=2KBffqrAAc4&list=RD2KBffqrAAc4&start_radio=1";
+    document.getElementById("playYoutube").addEventListener("click", () => {
+      window.open(youtubeUrl, "_blank", "noopener,noreferrer");
+    });
+
+    // =========================
+    // PERSONAL VIDEO
+    // =========================
+    const videoUpload = document.getElementById("videoUpload");
+    const personalVideoContainer = document.getElementById("personalVideoContainer");
+
+    videoUpload.addEventListener("change", () => {
+      const file = videoUpload.files[0];
+      if (!file || !file.type.startsWith("video/")) return;
+
+      const url = URL.createObjectURL(file);
+      personalVideoContainer.innerHTML = `
+        <video controls playsinline>
+          <source src="${url}" type="${file.type}">
+          Your browser does not support video playback.
+        </video>
+      `;
+      showToast("Your personal video is ready ♡");
+    });
+
+    // =========================
+    // TOAST
+    // =========================
+    let toastTimer;
+    function showToast(text) {
+      const toast = document.getElementById("toast");
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+  </script>
+</body>
+</html>
